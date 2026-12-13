@@ -43,6 +43,7 @@ function bytesToBase64(bytes) {
 
 function bytesToText(bytes) { return decoder.decode(bytes); }
 function textToBytes(text) { return encoder.encode(text); }
+function base64ToText(value) { return bytesToText(Uint8Array.from(atob(value.replace(/\\s/g, '')), (char) => char.charCodeAt(0))); }
 
 function pemToBytes(pem) {
   const value = String(pem).replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
@@ -213,6 +214,9 @@ async function handle(request, env) {
   catalog.entries = Array.isArray(catalog.entries) ? catalog.entries : [];
   const existing = url.pathname.startsWith('/publish/') ? catalog.entries.find((entry) => entry.packageId === decodeURIComponent(url.pathname.slice('/publish/'.length))) : null;
   if (existing && entryOwner(existing) !== identity.steamId) return response({ error: 'Not allowed' }, 403);
+  if (request.method === 'PUT' && !existing) return response({ error: 'Publication not found' }, 404);
+  if (request.method === 'POST' && url.pathname !== '/publish') return response({ error: 'Use PUT for an existing publication.' }, 405);
+  if (!['POST', 'PUT', 'DELETE'].includes(request.method)) return response({ error: 'Method not allowed' }, 405);
   if (request.method === 'DELETE') {
     if (!existing) return response({ error: 'Publication not found' }, 404);
     catalog.entries = catalog.entries.filter((entry) => entry.packageId !== existing.packageId);
@@ -222,6 +226,8 @@ async function handle(request, env) {
   const archive = base64ToBytes(input.archiveBase64);
   const manifest = await validateToast(archive, input);
   const packageId = manifest.id;
+  if (!existing && catalog.entries.some((entry) => entry.packageId === packageId)) return response({ error: 'Package ID already exists. Use update instead.' }, 409);
+  if (existing && existing.packageId !== packageId) return response({ error: 'Package ID cannot be changed.' }, 400);
   const filePath = 'Marketplace/' + (manifest.category === 'Mod' ? 'Mods' : 'Textures') + '/' + packageId + '-' + manifest.version + '.toast';
   await writeFile(filePath, bytesToBase64(archive), (existing ? 'Update' : 'Publish') + ' Toast package ' + packageId, env);
   const entry = {
