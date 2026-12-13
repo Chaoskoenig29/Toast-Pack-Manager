@@ -175,7 +175,7 @@ async function validateToast(archive, metadata) {
 async function readCatalog(env) {
   const result = await github('/contents/Marketplace/index.json?ref=' + encodeURIComponent(env.GITHUB_BRANCH || 'main'), {}, env);
   const data = await result.json();
-  return { content: JSON.parse(atob(data.content.replace(/\s/g, ''))), sha: data.sha };
+  return { content: JSON.parse(base64ToText(data.content)), sha: data.sha };
 }
 
 async function writeFile(path, content, message, env) {
