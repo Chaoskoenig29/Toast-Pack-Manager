@@ -97,8 +97,8 @@ async function github(path, options, env) {
 async function verifyCredentials(credentials, env) {
   if (!env.IDENTITY_VERIFY_URL) throw new Error('ToastBridge identity verifier is not configured.');
   if (!credentials?.playerId || !credentials?.token) throw new Error('Toast-Flipper-Anmeldung fehlt.');
-  if (!/^steam:\\d{5,20}$/.test(String(credentials.playerId))) throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
-  const verifyUrl = String(env.IDENTITY_VERIFY_URL).replace(/\\/$/, '');
+  if (!/^steam:\d{5,20}$/.test(String(credentials.playerId))) throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
+  const verifyUrl = String(env.IDENTITY_VERIFY_URL).replace(/\/$/, '');
   const check = await fetch(verifyUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -108,7 +108,7 @@ async function verifyCredentials(credentials, env) {
   const identity = await check.json();
   const steamId = String(identity.steamId || identity.playerId || credentials.playerId);
   if (identity.platform && identity.platform !== 'steam') throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
-  if (!/^steam:\\d{5,20}$/.test(steamId)) throw new Error('Toast-Flipper-Identität konnte nicht als Steam-Konto bestätigt werden.');
+  if (!/^steam:\d{5,20}$/.test(steamId)) throw new Error('Toast-Flipper-Identität konnte nicht als Steam-Konto bestätigt werden.');
   return { steamId, name: String(identity.name || 'Steam User') };
 }
 
