@@ -1,0 +1,11 @@
+name = "toastbridge"
+main = "worker.js"
+compatibility_date = "2026-12-13"
+
+[vars]
+GITHUB_OWNER = "Chaoskoenig29"
+GITHUB_REPO = "Toast-Pack-Manager"
+GITHUB_BRANCH = "main"
+# Set these in the deployment environment; never commit secrets:
+# IDENTITY_VERIFY_URL = "https://your-toastbridge-identity-verifier.example/verify"
+# ALLOWED_ORIGINS = "app://game"
