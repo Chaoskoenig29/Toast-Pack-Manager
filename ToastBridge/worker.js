@@ -61,11 +61,12 @@ async function githubAppJwt(env) {
     ['sign'],
   );
   const now = Math.floor(Date.now() / 1000);
-  const encode = (value) => btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const encode = (value) => btoa(unescape(encodeURIComponent(JSON.stringify(value)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const header = encode({ alg: 'RS256', typ: 'JWT' });
   const payload = encode({ iat: now - 60, exp: now + 540, iss: String(env.GITHUB_APP_ID) });
   const signature = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, textToBytes(header + '.' + payload)));
-  return header + '.' + payload + '.' + encode(String.fromCharCode(...signature));
+  const signatureBase64 = btoa(String.fromCharCode(...signature)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return header + '.' + payload + '.' + signatureBase64;
 }
 
 async function installationToken(env) {
@@ -91,10 +92,8 @@ async function github(path, options, env) {
   return result;
 }
 
-async function verifiedIdentity(request, env) {
+async function verifyCredentials(credentials, env) {
   if (!env.IDENTITY_VERIFY_URL) throw new Error('ToastBridge identity verifier is not configured.');
-  const body = await request.json();
-  const credentials = body?.credentials;
   if (!credentials?.playerId || !credentials?.token) throw new Error('Toast-Flipper-Anmeldung fehlt.');
   const check = await fetch(env.IDENTITY_VERIFY_URL, {
     method: 'POST',
@@ -103,10 +102,14 @@ async function verifiedIdentity(request, env) {
   });
   if (!check.ok) throw new Error('Toast-Flipper-Identität konnte nicht bestätigt werden.');
   const identity = await check.json();
-  if (identity.platform !== 'steam' || !/^steam:\\d{5,20}$/.test(String(identity.steamId || identity.playerId || ''))) {
+  if (identity.platform !== 'steam' || !/^steam:\d{5,20}$/.test(String(identity.steamId || identity.playerId || ''))) {
     throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
   }
   return { steamId: String(identity.steamId || identity.playerId), name: String(identity.name || 'Steam User') };
+}
+
+async function verifiedIdentity(request, env) {
+  return verifyCredentials((await request.json())?.credentials, env);
 }
 
 function findEndOfCentralDirectory(bytes) {
@@ -159,10 +162,10 @@ async function validateToast(archive, metadata) {
   const id = String(manifest.id || manifest.packId || '');
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(id)) throw new Error('Ungültige Paket-ID.');
   if (String(metadata.name || manifest.name || '').length < 1 || String(metadata.name || manifest.name || '').length > 100) throw new Error('Ungültiger Paketname.');
-  if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(metadata.version || manifest.version || ''))) throw new Error('Ungültige Version.');
+  if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(metadata.version || manifest.version || ''))) throw new Error('Ungültige Version.');
   if (!['Mod', 'Texture Pack'].includes(String(metadata.category))) throw new Error('Ungültige Kategorie.');
-  const hasTextures = zip.files.some((file) => /^Textures\\//i.test(file.name));
-  const hasMod = zip.files.some((file) => /^Mod\\/main\\.js$/i.test(file.name));
+  const hasTextures = zip.files.some((file) => /^Textures\//i.test(file.name));
+  const hasMod = zip.files.some((file) => /^Mod\/main\.js$/i.test(file.name));
   if (metadata.category === 'Mod' && !hasMod) throw new Error('Mod-Paket enthält keine Mod/main.js.');
   if (metadata.category === 'Texture Pack' && !hasTextures) throw new Error('Texture-Pack enthält keine Texturen.');
   return { ...manifest, id, name: String(metadata.name), description: String(metadata.description || ''), version: String(metadata.version), category: String(metadata.category), hasMod };
@@ -199,7 +202,7 @@ async function handle(request, env) {
   if (!['/publish', '/publish/mine'].includes(url.pathname) && !url.pathname.startsWith('/publish/')) return response({ error: 'Not found' }, 404);
   if (Number(request.headers.get('content-length') || 0) > MAX_BODY_BYTES) return response({ error: 'Request too large' }, 413);
   if (url.pathname === '/publish/mine' && request.method === 'GET') {
-    const identity = await verifiedIdentity(new Request(request, { body: JSON.stringify({ credentials: JSON.parse(request.headers.get('x-toast-credentials') || '{}') }) }), env);
+    const identity = await verifyCredentials(JSON.parse(request.headers.get('x-toast-credentials') || '{}'), env);
     const catalog = (await readCatalog(env)).content;
     return response({ entries: (catalog.entries || []).filter((entry) => entryOwner(entry) === identity.steamId) });
   }
