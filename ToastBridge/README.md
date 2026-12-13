@@ -16,10 +16,9 @@ The archive is validated server-side. The manifest must contain a safe package I
 
 Deploy `worker.js` with Wrangler or the Cloudflare dashboard. Configure these values as protected deployment variables/secrets:
 
-- `GITHUB_APP_ID`
-- `GITHUB_INSTALLATION_ID`
-- `GITHUB_APP_PRIVATE_KEY` (secret; never commit it)
-- `IDENTITY_VERIFY_URL` — a server endpoint that validates the Toast Flipper credentials and returns `{ "platform": "steam", "steamId": "steam:...", "name": "..." }`.
+- Preferred for a quick deployment: `GITHUB_TOKEN` as a Cloudflare secret, using a fine-grained GitHub token limited to this repository with Contents read/write.
+- Or use the GitHub App pair: `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY` (secret; never commit it). The Worker uses `GITHUB_TOKEN` when present and otherwise uses the App flow.
+- `IDENTITY_VERIFY_URL` — normally `https://api.lonosgames.com/account/me`; it receives the existing `{ playerId, token }` credentials and must return the account identity. The Worker accepts either `{ playerId, name }` or `{ platform: "steam", steamId: "steam:...", name: "..." }`.
 - `ALLOWED_ORIGINS` — the exact renderer origin(s) allowed to call the Worker.
 
 The GitHub App installation should have repository Contents read/write and Metadata read permission only for this repository. Do not use a personal access token in the game or Worker configuration.
