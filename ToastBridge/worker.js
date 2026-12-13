@@ -190,7 +190,7 @@ async function writeCatalog(catalog, sha, message, env) {
   return github('/contents/Marketplace/index.json', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ message, branch: env.GITHUB_BRANCH || 'main', sha, content: btoa(unescape(encodeURIComponent(JSON.stringify(catalog, null, 2) + '\n'))) }),
+    body: JSON.stringify({ message, branch: env.GITHUB_BRANCH || 'main', sha, content: bytesToBase64(textToBytes(JSON.stringify(catalog, null, 2) + '\n')) }),
   }, env);
 }
 
