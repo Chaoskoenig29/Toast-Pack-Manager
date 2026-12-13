@@ -71,6 +71,7 @@ async function githubAppJwt(env) {
 }
 
 async function installationToken(env) {
+  if (env.GITHUB_TOKEN) return String(env.GITHUB_TOKEN);
   if (tokenCache && tokenCache.expiresAt > Date.now() + 60_000) return tokenCache.value;
   const jwt = await githubAppJwt(env);
   const result = await fetch('https://api.github.com/app/installations/' + encodeURIComponent(env.GITHUB_INSTALLATION_ID) + '/access_tokens', {
@@ -96,17 +97,19 @@ async function github(path, options, env) {
 async function verifyCredentials(credentials, env) {
   if (!env.IDENTITY_VERIFY_URL) throw new Error('ToastBridge identity verifier is not configured.');
   if (!credentials?.playerId || !credentials?.token) throw new Error('Toast-Flipper-Anmeldung fehlt.');
-  const check = await fetch(env.IDENTITY_VERIFY_URL, {
+  if (!/^steam:\\d{5,20}$/.test(String(credentials.playerId))) throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
+  const verifyUrl = String(env.IDENTITY_VERIFY_URL).replace(/\\/$/, '');
+  const check = await fetch(verifyUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ playerId: credentials.playerId, token: credentials.token }),
   });
   if (!check.ok) throw new Error('Toast-Flipper-Identität konnte nicht bestätigt werden.');
   const identity = await check.json();
-  if (identity.platform !== 'steam' || !/^steam:\d{5,20}$/.test(String(identity.steamId || identity.playerId || ''))) {
-    throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
-  }
-  return { steamId: String(identity.steamId || identity.playerId), name: String(identity.name || 'Steam User') };
+  const steamId = String(identity.steamId || identity.playerId || credentials.playerId);
+  if (identity.platform && identity.platform !== 'steam') throw new Error('Veröffentlichungen sind nur mit verifizierter Steam-Identität möglich.');
+  if (!/^steam:\\d{5,20}$/.test(steamId)) throw new Error('Toast-Flipper-Identität konnte nicht als Steam-Konto bestätigt werden.');
+  return { steamId, name: String(identity.name || 'Steam User') };
 }
 
 async function verifiedIdentity(request, env) {
