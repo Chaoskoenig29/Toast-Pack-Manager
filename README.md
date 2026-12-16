@@ -9,12 +9,12 @@ Erstellung eigener Texture Packs
 Import und Export von Community-Inhalten
 Automatische Sicherung der Originaldateien
 Wiederherstellung ursprünglicher Spieldateien
-Integration eines Community-Marketplaces direkt im Spiel
+Integration eines Community-Inhaltes direkt im Spiel
 Unterstützung verschiedener Inhaltskategorien
-Creator-Profile und Inhaltsinformationen
+Pack-Informationen
 
-🛒 Community Marketplace
-Der Marketplace soll verschiedene Arten von Community-Inhalten unterstützen.
+🛒 Community Community-Inhalte
+Der Community-Inhalte soll verschiedene Arten von Community-Inhalten unterstützen.
 
 
 
@@ -38,9 +38,9 @@ Erweiterungen und neue Funktionen für das Spiel
 
 
 Die Inhalte werden von unabhängigen Community-Mitgliedern erstellt und veröffentlicht.
-Der Marketplace soll es Creatorn ermöglichen, ihre eigenen Kreationen mit anderen Spielern zu teilen.
+Der Community-Inhalte soll es Creatorn ermöglichen, ihre eigenen Kreationen mit anderen Spielern zu teilen.
 ©️ Community-Inhalte und Urheberrecht
-Wichtig: Die Inhalte des Marketplaces stammen grundsätzlich von den jeweiligen Community-Mitgliedern und nicht vom Entwickler des Toast Pack Managers.
+Wichtig: Die Inhalte des Community-Inhaltes stammen grundsätzlich von den jeweiligen Community-Mitgliedern und nicht vom Entwickler des Toast Pack Managers.
 Für veröffentlichte Inhalte gelten folgende Grundsätze:
 
 Creator sind für ihre veröffentlichten Inhalte verantwortlich.
@@ -51,12 +51,12 @@ Die Veröffentlichung eines Inhalts bedeutet nicht, dass dieser offiziell vom En
 
 Der Toast Pack Manager stellt die technische Plattform zur Verfügung. Er ist nicht automatisch der Urheber der angebotenen Community-Inhalte.
 ⚖️ Haftung und Verantwortung
-Der Betreiber des Toast Pack Managers erstellt nicht zwangsläufig die im Marketplace angebotenen Inhalte.
+Der Betreiber des Toast Pack Managers erstellt nicht zwangsläufig die im Community-Inhalte angebotenen Inhalte.
 Im gesetzlich zulässigen Umfang wird keine Gewähr für die Qualität, Richtigkeit, Kompatibilität oder Funktionsfähigkeit von Community-Inhalten übernommen.
 Community-Inhalte können Fehler enthalten oder mit bestimmten Spielversionen inkompatibel sein.
 Zwingende gesetzliche Verpflichtungen und Haftungsregelungen bleiben unberührt.
 🚩 Meldungen und Moderation
-Nutzer sollen die Möglichkeit erhalten, problematische Inhalte direkt im Marketplace zu melden.
+Nutzer sollen die Möglichkeit erhalten, problematische Inhalte direkt im Community-Inhalte zu melden.
 Dazu können beispielsweise gehören:
 
 Urheberrechtsverletzungen
@@ -71,7 +71,7 @@ Eingehende Meldungen werden durch den Betreiber in unregelmäßigen Abständen g
 Die Bearbeitung kann daher abhängig von der verfügbaren Zeit verzögert erfolgen.
 Gesetzliche Pflichten zur Bearbeitung von Meldungen und zum Umgang mit rechtswidrigen Inhalten bleiben davon unberührt.
 📜 Nutzungsbedingungen
-Vor der erstmaligen Nutzung des Community-Marketplaces soll eine Zustimmung zu den geltenden Nutzungsbedingungen erforderlich sein.
+Vor der erstmaligen Nutzung des Community-Inhaltes soll eine Zustimmung zu den geltenden Nutzungsbedingungen erforderlich sein.
 Dabei werden Nutzer insbesondere über folgende Punkte informiert:
 
 Community-Inhalte werden von unabhängigen Creatorn bereitgestellt.
